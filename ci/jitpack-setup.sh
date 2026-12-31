@@ -9,7 +9,7 @@ git config --global --add safe.directory '*' || true
 
 # 1. Host tools required by vcpkg.
 missing_tools=()
-for tool in curl zip unzip tar pkg-config g++ make; do
+for tool in curl zip unzip tar g++ make; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         missing_tools+=("$tool")
     fi
@@ -28,12 +28,17 @@ if [ "${#missing_tools[@]}" -gt 0 ]; then
     fi
 fi
 
-for tool in curl zip unzip tar pkg-config g++ make; do
+for tool in curl zip unzip tar g++ make; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         echo "Required host tool is missing: $tool" >&2
         exit 1
     fi
 done
+
+# pkg-config is optional for our ports (libjpeg-turbo/libressl).
+if ! command -v pkg-config >/dev/null 2>&1; then
+    echo "pkg-config not found; continuing without it."
+fi
 
 # 2. Ensure git submodules are checked out.
 fetch_submodule() {
