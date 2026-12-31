@@ -51,12 +51,12 @@ Tools required:
 - NDK (with CMake)
 - For vcpkg (depending on your platform): curl, zip, unzip, tar, pkg-config, a C++ compiler
 
-To get started, simply clone the repo and initialize submodules:
+To get started, clone the repo and fetch native dependencies:
 
 ```bash
-git clone https://github.com/gujjwal00/avnc.git
+git clone https://github.com/tiny-computer/avnc.git
 cd avnc
-git submodule update --init --depth 1
+bash ci/jitpack-setup.sh
 ```
 
 Now you can import the project in Android Studio, or build it directly from terminal.

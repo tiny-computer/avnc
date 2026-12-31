@@ -39,3 +39,6 @@ gastest.o
 
 #Private data
 private/
+
+# Native dependencies (fetched by ci/jitpack-setup.sh)
+/extern/
