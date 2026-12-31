@@ -20,19 +20,9 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
       - name: Build with Gradle
-        run: ./gradlew assembleCi
-
-      - name: Sign APK
-        env:
-          CI_SIGNING_KS: ${{ secrets.CI_SIGNING_KS }}
-          CI_SIGNING_KS_PASSWORD: ${{ secrets.CI_SIGNING_KS_PASSWORD }}
-        working-directory: ./app/build/outputs/apk/ci/
-        run: |
-          echo $CI_SIGNING_KS | base64 --decode > keystore.jks
-          $ANDROID_HOME/build-tools/34.0.0/apksigner sign --in app-ci-unsigned.apk --out app-ci.apk --ks keystore.jks --ks-pass 'env:CI_SIGNING_KS_PASSWORD'
-
-      - name: Upload APK
+        run: ./gradlew :app:assembleRelease
+      - name: Upload AAR
         uses: actions/upload-artifact@v7
         with:
           archive: false
-          path: app/build/outputs/apk/ci/app-ci.apk
+          path: app/build/outputs/aar/app-release.aar

@@ -22,7 +22,6 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import com.gaurav.avnc.R
 import com.gaurav.avnc.databinding.FragmentImportExportBinding
-import com.gaurav.avnc.util.DeviceAuthPrompt
 import com.gaurav.avnc.util.MsgDialog
 import com.gaurav.avnc.util.OpenableDocument
 import com.gaurav.avnc.viewmodel.PrefsViewModel
@@ -33,30 +32,20 @@ import java.util.Date
 @Keep
 class ImportExportFragment : Fragment() {
 
-    private enum class Tag { Import, Export }
-
     private val importFilePicker = registerForActivityResult(OpenableDocument()) { import(it) }
     private val exportFilePicker = registerForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { export(it) }
 
     private lateinit var binding: FragmentImportExportBinding
     private val viewModel by activityViewModels<PrefsViewModel>()
-    private val authPrompt by lazy { DeviceAuthPrompt(requireActivity()) }
 
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         binding = FragmentImportExportBinding.inflate(inflater, container, false)
-        binding.lifecycleOwner = viewLifecycleOwner
-        binding.viewModel = viewModel
 
-        binding.importBtn.setOnClickListener { checkAuthAndStart(Tag.Import) }
-        binding.exportBtn.setOnClickListener { checkAuthAndStart(Tag.Export) }
+        binding.importBtn.setOnClickListener { launchFilePicker(importFilePicker, arrayOf("*/*")) }
+        binding.exportBtn.setOnClickListener { launchFilePicker(exportFilePicker, generateFilename()) }
 
         viewModel.importExportFinishedEvent.observe(viewLifecycleOwner) { handleImportExportResult(it) }
-
-        authPrompt.init(
-                onSuccess = { checkNotNull(it as? Tag); start(it) },
-                onFail = { showMsg("Authentication error: $it") }
-        )
 
         return binding.root
     }
@@ -76,25 +65,7 @@ class ImportExportFragment : Fragment() {
     private fun generateFilename(): String {
         val date = Date()
         val dateStr = DateFormat.getDateInstance(DateFormat.MEDIUM).format(date)
-        return "${getString(R.string.app_name)}-Export-${date.time} $dateStr.json"
-    }
-
-    /**
-     * If user has enabled any authentication method, we verify the user before exporting data.
-     * This is to protect sensitive info that might be present in exported data.
-     */
-    private fun checkAuthAndStart(tag: Tag) {
-        if (authPrompt.canLaunch())
-            authPrompt.launch(getString(R.string.msg_export_auth_required), tag)
-        else
-            start(tag)
-    }
-
-    private fun start(tag: Tag) {
-        when (tag) {
-            Tag.Import -> launchFilePicker(importFilePicker, arrayOf("*/*"))
-            Tag.Export -> launchFilePicker(exportFilePicker, generateFilename())
-        }
+        return "${getString(R.string.avnc_app_name)}-Export-${date.time} $dateStr.json"
     }
 
     private fun <I> launchFilePicker(picker: ActivityResultLauncher<I>, args: I) {

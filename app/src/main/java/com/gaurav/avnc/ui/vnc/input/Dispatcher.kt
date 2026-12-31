@@ -179,6 +179,8 @@ class Dispatcher(private val activity: VncActivity) {
         return viewModel.messenger?.sendKey(keySym, xtCode, isDown) ?: false
     }
 
+    fun sendStringViaClipboard(text: String) = viewModel.sendStringViaClipboard(text)
+
     /**************************************************************************
      * Available actions
      **************************************************************************/

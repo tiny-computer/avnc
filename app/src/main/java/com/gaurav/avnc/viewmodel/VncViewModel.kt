@@ -316,6 +316,13 @@ class VncViewModel(app: Application) : BaseViewModel(app) {
         }
     }
 
+    fun sendStringViaClipboard(text: String) {
+        if (pref.server.sendStringViaClipboard && connected) {
+            Log.d("VncViewModel", "sendPastedText: $text")
+            messenger?.sendStringViaClipboard(text)
+        }
+    }
+
     private var clipReceiverJob: Job? = null
     private fun receiveClipboardText(text: String) {
         if (!pref.server.clipboardSync)
@@ -353,10 +360,11 @@ class VncViewModel(app: Application) : BaseViewModel(app) {
     fun resizeRemoteDesktop() {
         if (connected && profile.resizeRemoteDesktop && !videoDisabled)
             frameState.let {
+                val scaleFactor = profile.resizeRemoteDesktopScaleFactor
                 if (it.windowWidth > it.windowHeight)
-                    messenger?.setDesktopSize(it.windowWidth.toInt(), it.windowHeight.toInt())
+                    messenger?.setDesktopSize((it.windowWidth * scaleFactor).toInt(), (it.windowHeight * scaleFactor).toInt())
                 else
-                    messenger?.setDesktopSize(it.safeArea.width().toInt(), it.safeArea.height().toInt())
+                    messenger?.setDesktopSize((it.safeArea.width() * scaleFactor).toInt(), (it.safeArea.height() * scaleFactor).toInt())
             }
     }
 

@@ -14,17 +14,25 @@ import android.os.Build
 import android.os.Bundle
 import androidx.annotation.Keep
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreference
 import com.gaurav.avnc.R
+import com.gaurav.avnc.util.AppPreferences
 import com.gaurav.avnc.util.DeviceAuthPrompt
 import com.gaurav.avnc.util.EdgeToEdgeHelper
 import com.google.android.material.appbar.MaterialToolbar
 
 class PrefsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
 
+    @Keep
+    lateinit var prefs_ui: AppPreferences
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        prefs_ui = AppPreferences(this)
+        prefs_ui.ui.theme.observeForever { updateNightMode(it) }
+
         DeviceAuthPrompt.applyFingerprintDialogFix(supportFragmentManager)
 
         super.onCreate(savedInstanceState)
@@ -39,6 +47,15 @@ class PrefsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPreference
 
         setSupportActionBar(findViewById<MaterialToolbar>(R.id.toolbar))
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
+    }
+
+    private fun updateNightMode(theme: String) {
+        val nightMode = when (theme) {
+            "light" -> AppCompatDelegate.MODE_NIGHT_NO
+            "dark" -> AppCompatDelegate.MODE_NIGHT_YES
+            else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+        }
+        AppCompatDelegate.setDefaultNightMode(nightMode)
     }
 
     override fun onSupportNavigateUp(): Boolean {
@@ -156,29 +173,7 @@ class PrefsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPreference
         }
     }
 
-    @Keep class Server : PrefFragment(R.xml.pref_server) {
-        private val authPrompt by lazy { DeviceAuthPrompt(requireActivity()) }
-
-        override fun onCreate(savedInstanceState: Bundle?) {
-            super.onCreate(savedInstanceState)
-            val savedServerLock = findPreference<SwitchPreference>("lock_saved_server")!!
-
-            if (authPrompt.canLaunch()) {
-                authPrompt.init({ savedServerLock.isChecked = !savedServerLock.isChecked }, { })
-                savedServerLock.setOnPreferenceChangeListener { _, _ ->
-                    authPrompt.launch(getString(R.string.title_unlock_dialog))
-                    false
-                }
-            } else {
-                savedServerLock.isEnabled = false
-            }
-
-            findPreference<Preference>("forget_known_hosts")!!.setOnPreferenceClickListener {
-                ForgetKnownHostsDialog().show(childFragmentManager, "ForgetKnownHosts")
-                true
-            }
-        }
-    }
+    @Keep class Server : PrefFragment(R.xml.pref_server)
 
     @Keep class Tools : PrefFragment(R.xml.pref_tools)
 }

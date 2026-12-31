@@ -12,14 +12,9 @@ import android.app.Application
 import android.net.Uri
 import android.util.Log
 import androidx.core.content.edit
-import androidx.lifecycle.MutableLiveData
 import androidx.preference.PreferenceManager
-import androidx.room.withTransaction
 import com.gaurav.avnc.R
-import com.gaurav.avnc.model.ServerProfile
 import com.gaurav.avnc.util.LiveEvent
-import com.gaurav.avnc.util.debugCheck
-import com.gaurav.avnc.util.isTrue
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -42,7 +37,6 @@ class PrefsViewModel(app: Application) : BaseViewModel(app) {
     @Serializable
     private data class Container(
             val version: Int = 1,
-            var profiles: List<ServerProfile>,
             var preferences: Map<String, JsonElement> = emptyMap()
     )
 
@@ -52,33 +46,16 @@ class PrefsViewModel(app: Application) : BaseViewModel(app) {
         prettyPrint = true
     }
 
-    val exportSettings = MutableLiveData(true)
-    val exportProfiles = MutableLiveData(true)
-    val exportSecrets = MutableLiveData(false)
-    val deleteCurrentServerBeforeImport = MutableLiveData(false)
-
     val importExportFinishedEvent = LiveEvent<Result<String>>()
 
     /**
-     * Exports data to given [uri].
+     * Exports app settings to given [uri].
      */
     fun export(uri: Uri) {
-        val exportSettings = exportSettings.isTrue
-        val exportProfiles = exportProfiles.isTrue
-        val exportSecrets = exportSecrets.isTrue && exportProfiles
-        debugCheck(exportSettings || exportProfiles)
-
         launchIO {
             runCatching {
                 // Serialize
-                val data = Container(
-                        profiles = if (exportProfiles) serverProfileDao.getList() else emptyList(),
-                        preferences = if (exportSettings) collectPreferences() else emptyMap()
-                )
-
-                if (!exportSecrets)
-                    scrubSecrets(data.profiles)
-
+                val data = Container(preferences = collectPreferences())
                 val json = serializer.encodeToString(data)
 
                 // Write out
@@ -93,38 +70,18 @@ class PrefsViewModel(app: Application) : BaseViewModel(app) {
         }
     }
 
-
     /**
-     * Imports data from given [uri].
+     * Imports app settings from given [uri].
      */
     fun import(uri: Uri) {
-        val deleteCurrentServers = deleteCurrentServerBeforeImport.isTrue
-
         launchIO {
             runCatching {
-
                 val json = app.contentResolver.openInputStream(uri)?.use { stream ->
                     stream.reader().use { it.readText() }
                 } ?: throw IOException("Unable to read the file.")
 
                 // Deserialize
                 val data = serializer.decodeFromString<Container>(json)
-
-                //This is where migrations would be applied (if required in future)
-
-                //Update database
-                if (data.profiles.isNotEmpty()) {
-                    if (deleteCurrentServers) {
-                        db.withTransaction {
-                            serverProfileDao.deleteAll()
-                            serverProfileDao.save(data.profiles)
-                        }
-                    } else {
-                        //Reset IDs so that they don't conflict with saved profiles
-                        data.profiles.forEach { it.ID = 0 }
-                        serverProfileDao.save(data.profiles)
-                    }
-                }
 
                 // Replay app preferences (best-effort, unknown keys are ignored)
                 applyPreferences(data.preferences)
@@ -184,14 +141,6 @@ class PrefsViewModel(app: Application) : BaseViewModel(app) {
                     else -> Log.w("PrefsViewModel", "Ignoring unknown preference: $key")
                 }
             }
-        }
-    }
-
-    private fun scrubSecrets(profiles: List<ServerProfile>) {
-        profiles.forEach {
-            it.password = ""
-            it.sshPassword = ""
-            it.sshPrivateKey = ""
         }
     }
 }

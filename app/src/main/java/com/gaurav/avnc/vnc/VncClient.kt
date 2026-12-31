@@ -9,9 +9,15 @@ import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import kotlin.concurrent.read
 import kotlin.concurrent.write
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * This is a thin wrapper around native client.
@@ -141,7 +147,7 @@ class VncClient(private val observer: Observer) {
     }
 
     /**
-     * Initializes VNC connection.
+     * Initializes VNC connection via TCP.
      */
     fun connect(host: String, port: Int) {
         stateLock.read {
@@ -149,6 +155,23 @@ class VncClient(private val observer: Observer) {
             check(!destroyed) { "Client has been destroyed" }
 
             if (!nativeInit(nativePtr, host, port))
+                throw IOException(nativeGetLastErrorStr())
+        }
+        stateLock.write {
+            if (!destroyed)
+                connected = true
+        }
+    }
+
+    /**
+     * Initializes VNC connection via Unix socket.
+     */
+    fun connectUnixSocket(path: String) {
+        stateLock.read {
+            check(!connected) { "Already connected" }
+            check(!destroyed) { "Client has been destroyed" }
+
+            if (!nativeInitUnixSocket(nativePtr, path))
                 throw IOException(nativeGetLastErrorStr())
         }
         stateLock.write {
@@ -238,6 +261,47 @@ class VncClient(private val observer: Observer) {
             if (sent)
                 lastCutText = text
         }
+    }
+
+    // Store "Restore the original clipboard text" job
+    private val restoreJob = AtomicReference<Job?>(null)
+    private val coroutineScope = CoroutineScope(Dispatchers.IO)
+
+    /**
+     * Sends text to remote desktop's clipboard and pastes it.
+     */
+    fun sendStringViaClipboard(text: String) = ifConnectedAndInteractive {
+
+        /**
+         * Send text without change lastCutText value.
+         */
+        fun justSendText(text: String) {
+            if (nativeIsUTF8CutTextSupported(nativePtr))
+                nativeSendCutText(nativePtr, text.toByteArray(StandardCharsets.UTF_8), true)
+            else
+                nativeSendCutText(nativePtr, text.toByteArray(StandardCharsets.ISO_8859_1), false)
+        }
+
+        android.util.Log.d("VncClient", "sendText: $text")
+        justSendText(text)
+
+        // Send Shift+Insert
+        sendKeyEvent(XKeySym.XK_Shift_L, XTKeyCode.fromAndroidScancode(42), true)
+        sendKeyEvent(XKeySym.XK_Insert, XTKeyCode.fromAndroidScancode(110), true)
+        sendKeyEvent(XKeySym.XK_Insert, XTKeyCode.fromAndroidScancode(110), false)
+        sendKeyEvent(XKeySym.XK_Shift_L, XTKeyCode.fromAndroidScancode(42), false)
+
+
+        // Restore the original clipboard text if we are not typing
+        restoreJob.get()?.cancel()
+        val newJob = coroutineScope.launch {
+            delay(500)
+            lastCutText?.let {
+                android.util.Log.d("VncClient", "Restoring cut text: $it")
+                justSendText(it)
+            }
+        }
+        restoreJob.set(newJob)
     }
 
     /**
@@ -347,6 +411,7 @@ class VncClient(private val observer: Observer) {
     private external fun nativeClientCreate(): Long
     private external fun nativeConfigure(clientPtr: Long, securityType: Int, useLocalCursor: Boolean, imageQuality: Int, useRawEncoding: Boolean)
     private external fun nativeInit(clientPtr: Long, host: String, port: Int): Boolean
+    private external fun nativeInitUnixSocket(clientPtr: Long, path: String): Boolean
     private external fun nativeSetDest(clientPtr: Long, host: String, port: Int)
     private external fun nativeProcessServerMessage(clientPtr: Long): Boolean
     private external fun nativeSendKeyEvent(clientPtr: Long, keySym: Int, xtCode: Int, isDown: Boolean): Boolean

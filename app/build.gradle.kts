@@ -1,10 +1,11 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    id("com.android.application") version "9.2.1"
+    id("com.android.library") version "9.2.1"
     id("org.jetbrains.kotlin.plugin.serialization") version "2.2.20"
     id("org.jetbrains.kotlin.plugin.parcelize") version "2.2.20"
     id("com.android.legacy-kapt") version "9.2.1"
+    id("maven-publish")
 }
 
 android {
@@ -14,11 +15,14 @@ android {
     ndkVersion = "28.2.13676358"
 
     defaultConfig {
-        applicationId = "com.gaurav.avnc"
         minSdk = 21
-        targetSdk = 36
-        versionCode = 53
-        versionName = "3.3.1"
+
+        buildConfigField("String", "VERSION_NAME", "\"3.3.1\"")
+        buildConfigField("int", "VERSION_CODE", "53")
+
+        ndk {
+            abiFilters.add("arm64-v8a")
+        }
 
         javaCompileOptions {
             annotationProcessorOptions {
@@ -45,22 +49,9 @@ android {
     }
 
     buildTypes {
-
-        debug {
-            applicationIdSuffix = ".debug"
-            versionNameSuffix = " (debug)"
-        }
-
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
+            isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-        }
-
-        create("ci") {
-            initWith(getByName("release"))
-            applicationIdSuffix = ".ci"
-            versionNameSuffix = " (CI)"
         }
     }
 
@@ -76,13 +67,8 @@ android {
         }
     }
 
-    bundle {
-        density {
-            enableSplit = false
-        }
-        language {
-            enableSplit = false
-        }
+    publishing {
+        singleVariant("release")
     }
 
     packaging {
@@ -138,4 +124,17 @@ dependencies {
     androidTestImplementation("androidx.room:room-testing:$roomVersion")
     androidTestImplementation("io.mockk:mockk-android:1.14.5")
     androidTestImplementation("org.apache.sshd:sshd-core:2.16.0")
+}
+
+afterEvaluate {
+    publishing {
+        publications {
+            create<MavenPublication>("release") {
+                groupId = "com.github.tiny-computer"
+                artifactId = "avnc"
+                version = "3.3.1"
+                from(components["release"])
+            }
+        }
+    }
 }

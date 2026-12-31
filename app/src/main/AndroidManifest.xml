@@ -12,62 +12,38 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
 
-    <application
-        android:name=".App"
-        android:icon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
-        android:roundIcon="@mipmap/ic_launcher_round"
-        android:supportsRtl="true"
-        android:theme="@style/App.Theme">
-
-        <activity-alias
-            android:name=".StartupActivity"
-            android:exported="true"
-            android:targetActivity=".ui.home.HomeActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
+    <application>
 
         <activity-alias
             android:name=".UriReceiverActivity"
             android:exported="true"
             android:targetActivity=".ui.vnc.IntentReceiverActivity">
-
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-
-                <data android:scheme="vnc" />
-            </intent-filter>
         </activity-alias>
-
-        <activity
-            android:name=".ui.home.HomeActivity"
-            android:theme="@style/App.SplashTheme.Dark" />
-
-        <activity
-            android:name=".ui.home.UrlBarActivity"
-            android:parentActivityName=".ui.home.HomeActivity"
-            android:windowSoftInputMode="stateVisible" />
 
         <activity
             android:name=".ui.vnc.VncActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
             android:resizeableActivity="true"
             android:supportsPictureInPicture="true"
-            tools:ignore="UnusedAttribute" />
+            android:windowSoftInputMode="stateHidden"
+            tools:ignore="UnusedAttribute"
+            android:theme="@style/App.Theme" />
 
         <activity
             android:name=".ui.vnc.IntentReceiverActivity"
             android:theme="@style/App.SplashTheme.Dark" />
 
-        <activity android:name=".ui.prefs.PrefsActivity" />
+        <activity
+            android:name=".ui.prefs.PrefsActivity"
+            android:exported="true"
+            android:theme="@style/App.Theme">
+        </activity>
 
-        <activity android:name=".ui.about.AboutActivity" />
+        <activity
+            android:name=".ui.about.AboutActivity"
+            android:exported="true"
+            android:theme="@style/App.Theme">
+        </activity>
     </application>
 
 </manifest>

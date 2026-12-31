@@ -22,9 +22,9 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
       - name: Build with Gradle
-        run: ./gradlew assembleDebug
-      - name: Upload APK
+        run: ./gradlew :app:assembleDebug
+      - name: Upload AAR
         uses: actions/upload-artifact@v7
         with:
           archive: false
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/aar/app-debug.aar

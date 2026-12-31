@@ -86,7 +86,8 @@ data class ServerProfile(
          * Use raw encoding for framebuffer.
          * This can improve performance when server is running on localhost.
          */
-        var useRawEncoding: Boolean = false,
+        @ColumnInfo(defaultValue = "1")
+        var useRawEncoding: Boolean = true,
 
         /**
          * Initial zoom for the viewer.
@@ -121,7 +122,7 @@ data class ServerProfile(
          * Composite field for various flags.
          * This is accessed via individual members like [fZoomLocked].
          */
-        var flags: Long = 0,
+        var flags: Long = FLAG_ZOOM_LOCKED,
 
         /**
          * Preferred style to use for gesture handling.
@@ -159,6 +160,12 @@ data class ServerProfile(
         var resizeRemoteDesktop: Boolean = false,
 
         /**
+         * Scale factor applied when resizing remote desktop to match local window size.
+         */
+        @ColumnInfo(defaultValue = "1.0")
+        var resizeRemoteDesktopScaleFactor: Float = 1.0f,
+
+        /**
          * Enable Wake-on-LAN
          */
         var enableWol: Boolean = false,
@@ -186,13 +193,21 @@ data class ServerProfile(
         var sshUsername: String = "",
         var sshAuthType: Int = SSH_AUTH_KEY,
         var sshPassword: String = "",
-        var sshPrivateKey: String = ""
+        var sshPrivateKey: String = "",
+
+        /**
+         * Path to Unix socket for local VNC connections.
+         * Only used when [channelType] is [CHANNEL_UNIX_SOCKET].
+         */
+        @ColumnInfo(defaultValue = "")
+        var unixSocketPath: String = ""
 
 ) : Parcelable {
 
     companion object {
         // Channel types (from RFC 7869)
         const val CHANNEL_TCP = 1
+        const val CHANNEL_UNIX_SOCKET = 2
         const val CHANNEL_SSH_TUNNEL = 24
 
         // SSH auth types

@@ -30,10 +30,10 @@ class AppPreferences(context: Context) {
     }
 
     inner class Viewer {
-        val orientation; get() = prefs.getString("viewer_orientation", "auto")
+        val orientation; get() = prefs.getString("viewer_orientation", "landscape")
         val fullscreen; get() = prefs.getBoolean("fullscreen_display", true)
-        val pipEnabled; get() = prefs.getBoolean("pip_enabled", false)
-        val drawBehindCutout; get() = fullscreen && prefs.getBoolean("viewer_draw_behind_cutout", false)
+        val pipEnabled; get() = prefs.getBoolean("pip_enabled", true)
+        val drawBehindCutout; get() = fullscreen && prefs.getBoolean("viewer_draw_behind_cutout", true)
         val keepScreenOn; get() = prefs.getBoolean("keep_screen_on", true)
         val toolbarAlignment; get() = prefs.getString("toolbar_alignment", "start")
         val toolbarOpenWithSwipe; get() = prefs.getBoolean("toolbar_open_with_swipe", true)
@@ -46,17 +46,17 @@ class AppPreferences(context: Context) {
     }
 
     inner class Gesture {
-        val style; get() = prefs.getString("gesture_style", "touchscreen")!!
+        val style; get() = prefs.getString("gesture_style", "touchpad")!!
         val tap1 = "left-click" //Preference UI was removed
         val tap2; get() = prefs.getString("gesture_tap2", "open-keyboard")!!
         val tap3; get() = prefs.getString("gesture_tap3", "none")!!
-        val doubleTap; get() = prefs.getString("gesture_double_tap", "double-click")!!
+        val doubleTap; get() = prefs.getString("gesture_double_tap", "none")!!
         val longPress; get() = prefs.getString("gesture_long_press", "right-click")!!
         val swipe1; get() = prefs.getString("gesture_swipe1", "pan")!!
-        val swipe2; get() = prefs.getString("gesture_swipe2", "pan")!!
+        val swipe2; get() = prefs.getString("gesture_swipe2", "remote-scroll")!!
         val swipe3; get() = prefs.getString("gesture_swipe3", "pan")!!
-        val doubleTapSwipe; get() = prefs.getString("gesture_double_tap_swipe", "remote-drag")!!
-        val longPressSwipe; get() = prefs.getString("gesture_long_press_swipe", "none")!!
+        val doubleTapSwipe; get() = prefs.getString("gesture_double_tap_swipe", "none")!!
+        val longPressSwipe; get() = prefs.getString("gesture_long_press_swipe", "remote-drag")!!
         val longPressSwipeEnabled; get() = (longPressSwipe != "none" && longPress != "left-press")
         val longPressDetectionEnabled; get() = (longPress != "none" || longPressSwipeEnabled)
         val swipeSensitivity; get() = prefs.getInt("gesture_swipe_sensitivity", 10) / 10f
@@ -74,8 +74,8 @@ class AppPreferences(context: Context) {
         val vkUseSuperWithSingleTap; get() = prefs.getBoolean("vk_use_super_with_single_tap", false)
 
         val mousePassthrough; get() = prefs.getBoolean("mouse_passthrough", true)
-        val capturePointer; get() = mousePassthrough && prefs.getBoolean("capture_pointer", false)
-        val hideLocalCursor; get() = prefs.getBoolean("hide_local_cursor", false)
+        val capturePointer; get() = mousePassthrough && prefs.getBoolean("capture_pointer", true)
+        val hideLocalCursor; get() = prefs.getBoolean("hide_local_cursor", true)
         val hideRemoteCursor; get() = prefs.getBoolean("hide_remote_cursor", false)
         val mouseBack; get() = prefs.getString("mouse_back", "right-click")!!
         val interceptMouseBack; get() = mouseBack != "default"
@@ -87,6 +87,7 @@ class AppPreferences(context: Context) {
 
     inner class Server {
         val clipboardSync; get() = prefs.getBoolean("clipboard_sync", true)
+        val sendStringViaClipboard; get() = prefs.getBoolean("send_string_via_clipboard", true)
         val lockSavedServer; get() = prefs.getBoolean("lock_saved_server", false)
         val autoReconnect; get() = prefs.getBoolean("auto_reconnect", false)
         val discoveryAutorun; get() = prefs.getBoolean("discovery_autorun", true)

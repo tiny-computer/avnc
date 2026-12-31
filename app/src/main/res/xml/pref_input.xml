@@ -15,7 +15,7 @@
         app:title="@string/pref_gesture">
 
         <com.gaurav.avnc.ui.prefs.ListPreferenceEx
-            app:defaultValue="touchscreen"
+            app:defaultValue="touchpad"
             app:entries="@array/gesture_style_entries"
             app:entryValues="@array/gesture_style_values"
             app:helpMessage="@string/msg_gesture_style_help"
@@ -25,7 +25,7 @@
             app:widgetLayout="@layout/help_btn" />
 
         <ListPreference
-            app:defaultValue="double-click"
+            app:defaultValue="none"
             app:entries="@array/double_tap_action_entries"
             app:entryValues="@array/double_tap_action_values"
             app:key="gesture_double_tap"
@@ -65,7 +65,7 @@
             app:useSimpleSummaryProvider="true" />
 
         <ListPreference
-            app:defaultValue="pan"
+            app:defaultValue="remote-scroll"
             app:entries="@array/swipe2_action_entries"
             app:entryValues="@array/swipe2_action_values"
             app:key="gesture_swipe2"
@@ -81,7 +81,7 @@
             app:useSimpleSummaryProvider="true" />
 
         <com.gaurav.avnc.ui.prefs.ListPreferenceEx
-            app:defaultValue="remote-drag"
+            app:defaultValue="none"
             app:entries="@array/double_tap_swipe_action_entries"
             app:entryValues="@array/double_tap_swipe_action_values"
             app:key="gesture_double_tap_swipe"
@@ -89,7 +89,7 @@
             app:useSimpleSummaryProvider="true" />
 
         <com.gaurav.avnc.ui.prefs.ListPreferenceEx
-            app:defaultValue="none"
+            app:defaultValue="remote-drag"
             app:entries="@array/long_press_swipe_action_entries"
             app:entryValues="@array/long_press_swipe_action_values"
             app:helpMessage="@string/msg_drag_gesture_help"
@@ -123,13 +123,13 @@
             app:title="@string/pref_mouse_passthrough" />
 
         <SwitchPreference
-            app:defaultValue="false"
+            app:defaultValue="true"
             app:dependency="mouse_passthrough"
             app:key="capture_pointer"
             app:title="@string/pref_capture_pointer" />
 
         <SwitchPreference
-            app:defaultValue="false"
+            app:defaultValue="true"
             app:key="hide_local_cursor"
             app:title="@string/pref_hide_local_cursor" />
 

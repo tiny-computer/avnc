@@ -11,9 +11,6 @@ package com.gaurav.avnc
 import com.gaurav.avnc.model.ServerProfile
 import com.gaurav.avnc.model.db.MainDb
 import com.gaurav.avnc.ui.about.AboutActivity
-import com.gaurav.avnc.ui.home.HomeActivity
-import com.gaurav.avnc.ui.home.ServerTabs
-import com.gaurav.avnc.ui.home.UrlBarActivity
 import com.gaurav.avnc.ui.prefs.PrefsActivity
 import com.gaurav.avnc.ui.vnc.input.Dispatcher
 import com.gaurav.avnc.ui.vnc.FrameState
@@ -22,7 +19,6 @@ import com.gaurav.avnc.ui.vnc.ConfirmationDialog
 import com.gaurav.avnc.ui.vnc.LoginFragment
 import com.gaurav.avnc.ui.vnc.VirtualKeys
 import com.gaurav.avnc.ui.vnc.VncActivity
-import com.gaurav.avnc.viewmodel.HomeViewModel
 import com.gaurav.avnc.viewmodel.PrefsViewModel
 import com.gaurav.avnc.viewmodel.VncViewModel
 import com.gaurav.avnc.viewmodel.service.Discovery

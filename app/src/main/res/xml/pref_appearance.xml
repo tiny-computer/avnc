@@ -22,14 +22,4 @@
         app:key="bell_enabled"
         app:title="@string/pref_bell"/>
 
-    <SwitchPreference
-        app:defaultValue="false"
-        app:key="sort_server_list"
-        app:title="@string/pref_sort_server_list" />
-
-    <SwitchPreference
-        app:defaultValue="false"
-        app:key="prefer_advanced_editor"
-        app:title="@string/pref_prefer_advanced_editor" />
-
 </PreferenceScreen>

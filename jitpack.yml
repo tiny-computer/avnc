@@ -1,0 +1,6 @@
+jdk:
+  - openjdk17
+before_install:
+  - bash ci/jitpack-setup.sh
+install:
+  - bash ci/jitpack-build.sh
