@@ -42,3 +42,4 @@ private/
 
 # Native dependencies (fetched by ci/jitpack-setup.sh)
 /extern/
+.jitpack-tools/
